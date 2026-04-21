@@ -1,0 +1,79 @@
+:root {
+  /* Neon Cyberpunk Base Palette */
+  --bg-primary: #050505; /* Deep absolute dark */
+  --bg-secondary: rgba(18, 18, 22, 0.6); /* Translucent Glass */
+  --bg-tertiary: rgba(35, 35, 45, 0.4); 
+  --bg-elevated: rgba(25, 25, 35, 0.75);
+  
+  --text-primary: #f0f0f5;
+  --text-secondary: #a0a0b5;
+  --text-tertiary: #656575;
+  
+  /* Cyberpunk Accents */
+  --accent-primary: #00E5FF; /* Electric Cyan */
+  --accent-secondary: #B000FF; /* Neon Purple */
+  --accent-tertiary: #FF0055; /* Hot Pink */
+  
+  /* Status Colors */
+  --success: #00E676; /* Toxic Green */
+  --warning: #FFD600; /* Neon Gold */
+  --danger: #FF003C; /* Laser Red */
+  
+  /* Glassmorphism & UI details */
+  --border-color: rgba(255, 255, 255, 0.08); /* Subtle glass edge */
+  --border-color-glow: rgba(0, 229, 255, 0.4); 
+  --border-radius: 16px; /* Softened modern corners */
+  --radius-sm: 8px;
+  
+  /* Depth & Glow Shadows */
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+  --glow-primary: 0 0 15px rgba(0, 229, 255, 0.3);
+  --glow-secondary: 0 0 20px rgba(176, 0, 255, 0.4);
+  --glow-danger: 0 0 15px rgba(255, 0, 60, 0.4);
+  
+  --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); /* Ultra smooth snapping */
+  --container-max: 1200px;
+
+  /* Subject Colors (Neon Variants) */
+  --subject-1: #00E5FF;
+  --subject-2: #B000FF;
+  --subject-3: #FF0055;
+  --subject-4: #00E676;
+  --subject-5: #FFD600;
+  --subject-6: #FF00AA;
+  --subject-7: #0088FF;
+  --subject-8: #B2FF05;
+}
+
+[data-theme='light'] {
+  /* Clean Apple Minimalist Fallback wrapped in Subtle Neons */
+  --bg-primary: #F7F7F9;
+  --bg-secondary: rgba(255, 255, 255, 0.7);
+  --bg-tertiary: rgba(240, 240, 245, 0.6);
+  --bg-elevated: rgba(255, 255, 255, 0.9);
+  
+  --text-primary: #1A1A1E;
+  --text-secondary: #5A5A65;
+  --text-tertiary: #8A8A95;
+  
+  --border-color: rgba(0, 0, 0, 0.06);
+  --border-color-glow: rgba(0, 150, 255, 0.3); 
+  
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.05);
+  
+  --glow-primary: 0 4px 15px rgba(0, 150, 255, 0.2);
+  --glow-secondary: 0 4px 20px rgba(150, 0, 255, 0.2);
+  --glow-danger: 0 4px 15px rgba(255, 50, 50, 0.2);
+  
+  --accent-primary: #0088FF;
+  --accent-secondary: #A020F0;
+  --accent-tertiary: #FF2E7E;
+  
+  --success: #00C853;
+  --warning: #FFAB00;
+  --danger: #D50000;
+}

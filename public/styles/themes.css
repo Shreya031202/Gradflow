@@ -1,0 +1,87 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100vh; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.4s ease, color 0.4s ease;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Cyberpunk Background Ambient Orbs */
+body::before, body::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(140px);
+  z-index: -1;
+  opacity: 0.15;
+  pointer-events: none;
+  animation: floatOrb 20s infinite ease-in-out alternate;
+}
+body::before {
+  top: -10%; left: -10%;
+  width: 50vw; height: 50vw;
+  background: var(--accent-secondary);
+}
+body::after {
+  bottom: -15%; right: -5%;
+  width: 60vw; height: 40vw;
+  background: var(--accent-primary);
+  animation-delay: -10s;
+}
+
+[data-theme='light'] body::before { opacity: 0.08; }
+[data-theme='light'] body::after { opacity: 0.08; }
+
+@keyframes floatOrb {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(10%) scale(1.1); }
+}
+
+h1, h2, h3, h4 { 
+  font-family: 'Outfit', sans-serif; 
+  margin: 0 0 0.5em; 
+  font-weight: 700; 
+  letter-spacing: -0.02em; 
+}
+h1 { font-size: 2.5rem; letter-spacing: -0.03em; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+p { margin: 0 0 0.75em; color: var(--text-secondary); }
+a { color: var(--accent-primary); text-decoration: none; transition: var(--transition); }
+a:hover { color: var(--accent-secondary); text-shadow: var(--glow-primary); }
+
+button { font-family: inherit; }
+
+input, select, textarea {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  width: 100%;
+  transition: var(--transition);
+  backdrop-filter: blur(8px);
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 1px var(--accent-primary), var(--glow-primary);
+  background: var(--bg-elevated);
+}
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}

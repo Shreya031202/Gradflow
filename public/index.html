@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GradFlow — Master's Study Manager</title>
+  <link rel="stylesheet" href="styles/variables.css" />
+  <link rel="stylesheet" href="styles/themes.css" />
+  <link rel="stylesheet" href="styles/layout.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-row">
+      <div class="brand">
+        <span class="brand-mark">◉</span>
+        <span class="brand-name">GradFlow</span>
+      </div>
+      <nav class="top-nav">
+        <button class="nav-btn" data-view="dashboard">Dashboard</button>
+        <button class="nav-btn" data-view="onboarding">New Semester</button>
+        <button id="theme-toggle" class="icon-btn" title="Toggle theme">☾</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" class="container app-main">
+    <!-- Views injected by ui-renderer.js -->
+  </main>
+
+  <div id="toast-host" class="toast-host"></div>
+  <div id="modal-host"></div>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="scripts/supabase-client.js?v=3"></script>
+  <script src="scripts/utils.js?v=3"></script>
+  <script src="scripts/data-manager.js?v=3"></script>
+  <script src="scripts/scheduler.js?v=3"></script>
+  <script src="scripts/pdf-extractor.js?v=3"></script>
+  <script src="scripts/gemini-api.js?v=3"></script>
+  <script src="scripts/ui-renderer.js?v=3"></script>
+  <script src="scripts/app.js?v=3"></script>
+</body>
+</html>

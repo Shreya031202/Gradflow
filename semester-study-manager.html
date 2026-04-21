@@ -1,0 +1,2961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semester Study Manager</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+    <style>
+        /*
+        ============================================
+        SEMESTER STUDY MANAGER — CSS STRUCTURE
+        ============================================
+        1. CSS Variables & Theme System
+        2. Base Styles & Typography
+        3. Layout & Container System
+        4. Onboarding Flow Styles
+        5. Dashboard Components
+        6. Revision Planner Styles
+        7. Module Detail Modal
+        8. UI Components (Cards, Buttons, Progress Bars)
+        9. Animations & Transitions
+        10. Mobile Responsive Styles
+        ============================================
+        */
+
+        /* ===== 1. CSS VARIABLES & THEME SYSTEM ===== */
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #242424;
+            --bg-elevated: #2a2a2a;
+            --text-primary: #f0f0f0;
+            --text-secondary: #b0b0b0;
+            --text-tertiary: #808080;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border-color: #333;
+            --border-radius: 12px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.5);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --bg-elevated: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-tertiary: #6a6a6a;
+            --border-color: #dee2e6;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        /* ===== 2. BASE STYLES & TYPOGRAPHY ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; }
+        h2 { font-size: 2rem; font-weight: 600; margin-bottom: 0.75rem; }
+        h3 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+        h4 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; }
+        p { color: var(--text-secondary); margin-bottom: 1rem; }
+
+        /* ===== 3. LAYOUT & CONTAINER SYSTEM ===== */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* ===== 4. ONBOARDING FLOW STYLES ===== */
+        .onboarding-container {
+            max-width: 700px;
+            margin: 4rem auto;
+            padding: 3rem;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .onboarding-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .onboarding-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .progress-step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            border: 3px solid var(--border-color);
+            margin: 0 auto 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .progress-step.active .progress-step-circle {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: white;
+        }
+
+        .progress-step.completed .progress-step-circle {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .progress-step-label {
+            font-size: 0.875rem;
+            color: var(--text-tertiary);
+        }
+
+        .progress-step.active .progress-step-label {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .onboarding-content {
+            min-height: 400px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: var(--bg-elevated);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .subject-list,
+        .module-list {
+            margin-top: 1rem;
+        }
+
+        .subject-item,
+        .module-item {
+            background: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--accent-primary);
+        }
+
+        .subject-item-info,
+        .module-item-info {
+            flex: 1;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .color-option.selected {
+            border-color: var(--text-primary);
+            transform: scale(1.1);
+        }
+
+        /* ===== 5. DASHBOARD COMPONENTS ===== */
+        .dashboard-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .semester-overview {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+
+        .overview-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.25rem;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .progress-bar-container {
+            margin-top: 1rem;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: white;
+            border-radius: 6px;
+            transition: width 0.6s ease;
+        }
+
+        .progress-label {
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .subject-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .subject-card {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border-left: 4px solid var(--accent-primary);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .subject-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .subject-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .subject-code {
+            font-size: 0.875rem;
+            color: var(--text-tertiary);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-badge.ahead {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .status-badge.on-track {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .status-badge.behind {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .subject-progress {
+            margin: 1rem 0;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .next-session {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== 6. REVISION PLANNER STYLES ===== */
+        .weekly-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .day-column {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            min-height: 300px;
+        }
+
+        .day-header {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .day-date {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .day-modules {
+            margin-top: 1rem;
+        }
+
+        .day-module-item {
+            background: var(--bg-tertiary);
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            border-left: 3px solid var(--accent-primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .day-module-item:hover {
+            background: var(--bg-elevated);
+        }
+
+        .overload-warning {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--danger);
+            margin-top: 0.5rem;
+        }
+
+        .upcoming-revisions {
+            margin-top: 2rem;
+        }
+
+        .revision-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tab-button {
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 6px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab-button.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .revision-list {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+        }
+
+        .revision-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .revision-item:last-child {
+            border-bottom: none;
+        }
+
+        .revision-item.overdue {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 3px solid var(--danger);
+        }
+
+        .streak-tracker {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .streak-number {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        /* ===== 7. MODULE DETAIL MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .status-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-option {
+            flex: 1;
+            padding: 0.75rem;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .status-option.selected {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: white;
+        }
+
+        .status-option.completed.selected {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        /* ===== 8. UI COMPONENTS ===== */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5558e3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-elevated);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #0ea472;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            width: 36px;
+            height: 36px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-elevated);
+        }
+
+        .semester-selector {
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            min-width: 200px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-tab.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid var(--warning);
+            color: var(--warning);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid var(--success);
+            color: var(--success);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ===== 9. ANIMATIONS ===== */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes confetti {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .confetti-particle {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--accent-primary);
+            animation: confetti 3s ease-out forwards;
+            z-index: 2000;
+        }
+
+        .fade-in {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .checkmark-animation {
+            display: inline-block;
+            animation: checkPop 0.5s ease;
+        }
+
+        @keyframes checkPop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        /* ===== 10. MOBILE RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 1rem;
+            }
+
+            h1 { font-size: 1.75rem; }
+            h2 { font-size: 1.5rem; }
+            h3 { font-size: 1.25rem; }
+
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .header-left,
+            .header-right {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .onboarding-container {
+                padding: 1.5rem;
+                margin: 2rem auto;
+            }
+
+            .overview-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .subject-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .weekly-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stat-value { font-size: 2rem; }
+            .streak-number { font-size: 2.5rem; }
+        }
+
+        /* ===== PDF UPLOAD & EXTRACTION STYLES ===== */
+        .pdf-upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .pdf-upload-zone:hover,
+        .pdf-upload-zone.drag-over {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .pdf-upload-zone .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .pdf-upload-zone .upload-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .pdf-upload-zone .upload-hint {
+            color: var(--text-tertiary);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .pdf-file-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .pdf-file-info .file-icon {
+            font-size: 1.5rem;
+        }
+
+        .pdf-file-info .file-details {
+            flex: 1;
+        }
+
+        .pdf-file-info .file-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .pdf-file-info .file-size {
+            color: var(--text-tertiary);
+            font-size: 0.8rem;
+        }
+
+        .pdf-file-info .file-remove {
+            background: none;
+            border: none;
+            color: var(--text-tertiary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .pdf-file-info .file-remove:hover {
+            color: var(--danger);
+        }
+
+        .extraction-status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .extraction-status.loading {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: var(--accent-primary);
+        }
+
+        .extraction-status.success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--success);
+        }
+
+        .extraction-status.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+
+        .extraction-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .extracted-chapters-list {
+            max-height: 350px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .extracted-chapter-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .extracted-chapter-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .extracted-chapter-item .chapter-number {
+            background: var(--accent-primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .extracted-chapter-item .chapter-info {
+            flex: 1;
+        }
+
+        .extracted-chapter-item .chapter-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .extracted-chapter-item .chapter-meta {
+            color: var(--text-tertiary);
+            font-size: 0.8rem;
+            margin-top: 0.2rem;
+        }
+
+        .extracted-chapter-item .chapter-remove {
+            background: none;
+            border: none;
+            color: var(--text-tertiary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .extracted-chapter-item .chapter-remove:hover {
+            color: var(--danger);
+        }
+
+        .api-key-section {
+            background: var(--bg-tertiary);
+            border-radius: var(--border-radius);
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .api-key-section .api-key-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .api-key-section .api-key-header h4 {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .api-key-section .api-key-status {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+        }
+
+        .api-key-section .api-key-status.configured {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .api-key-section .api-key-status.missing {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .api-key-input-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .api-key-input-row input {
+            flex: 1;
+        }
+
+        .method-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .method-tab {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .method-tab.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .method-tab:hover:not(.active) {
+            background: var(--bg-tertiary);
+        }
+
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            color: var(--text-tertiary);
+            font-size: 0.85rem;
+        }
+
+        .or-divider::before,
+        .or-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="app-container"></div>
+
+    <script>
+        /*
+        ============================================
+        SEMESTER STUDY MANAGER — JAVASCRIPT STRUCTURE
+        ============================================
+        1. Data Models & State Management
+        2. LocalStorage Utilities
+        3. Onboarding Flow Components
+        4. Dashboard Components
+        5. Revision Planner Components
+        6. Module Detail Modal
+        7. UI Utilities & Helpers
+        8. App Initialization
+        ============================================
+        */
+
+        // ===== 1. DATA MODELS & STATE MANAGEMENT =====
+        
+        class SemesterManager {
+            constructor() {
+                this.currentSemesterId = null;
+                this.semesters = {};
+                this.settings = {
+                    theme: 'dark',
+                    maxModulesPerDay: 3,
+                    geminiApiKey: ''
+                };
+                this.loadFromStorage();
+            }
+
+            loadFromStorage() {
+                try {
+                    const data = localStorage.getItem('semesterData');
+                    if (data) {
+                        const parsed = JSON.parse(data);
+                        this.semesters = parsed.semesters || {};
+                        this.currentSemesterId = parsed.currentSemesterId || null;
+                        this.settings = parsed.settings || this.settings;
+                    }
+                } catch (error) {
+                    console.error('Error loading from storage:', error);
+                }
+            }
+
+            saveToStorage() {
+                try {
+                    const data = {
+                        semesters: this.semesters,
+                        currentSemesterId: this.currentSemesterId,
+                        settings: this.settings
+                    };
+                    localStorage.setItem('semesterData', JSON.stringify(data));
+                } catch (error) {
+                    console.error('Error saving to storage:', error);
+                    alert('Failed to save data. Your browser may have storage restrictions.');
+                }
+            }
+
+            createSemester(name, startDate, endDate) {
+                const id = Date.now().toString();
+                this.semesters[id] = {
+                    id,
+                    name,
+                    startDate,
+                    endDate,
+                    subjects: {},
+                    createdAt: new Date().toISOString(),
+                    streak: 0,
+                    lastStudyDate: null
+                };
+                this.currentSemesterId = id;
+                this.saveToStorage();
+                return id;
+            }
+
+            getCurrentSemester() {
+                return this.semesters[this.currentSemesterId] || null;
+            }
+
+            addSubject(name, code, credits, color) {
+                const semester = this.getCurrentSemester();
+                if (!semester) return null;
+
+                const id = Date.now().toString();
+                semester.subjects[id] = {
+                    id,
+                    name,
+                    code,
+                    credits,
+                    color,
+                    modules: {}
+                };
+                this.saveToStorage();
+                return id;
+            }
+
+            addModule(subjectId, name, estimatedHours, priority) {
+                const semester = this.getCurrentSemester();
+                if (!semester || !semester.subjects[subjectId]) return null;
+
+                const id = Date.now().toString();
+                semester.subjects[subjectId].modules[id] = {
+                    id,
+                    name,
+                    estimatedHours,
+                    priority,
+                    status: 'not-started',
+                    notes: '',
+                    firstStudyDate: null,
+                    revision1Date: null,
+                    revision2Date: null,
+                    completedDate: null
+                };
+                this.saveToStorage();
+                return id;
+            }
+
+            updateModule(subjectId, moduleId, updates) {
+                const semester = this.getCurrentSemester();
+                if (!semester || !semester.subjects[subjectId] || !semester.subjects[subjectId].modules[moduleId]) {
+                    return false;
+                }
+
+                Object.assign(semester.subjects[subjectId].modules[moduleId], updates);
+                this.saveToStorage();
+                return true;
+            }
+
+            getProgress() {
+                const semester = this.getCurrentSemester();
+                if (!semester) return { total: 0, completed: 0, percentage: 0 };
+
+                let total = 0;
+                let completed = 0;
+
+                Object.values(semester.subjects).forEach(subject => {
+                    Object.values(subject.modules).forEach(module => {
+                        total++;
+                        if (module.status === 'completed') completed++;
+                    });
+                });
+
+                return {
+                    total,
+                    completed,
+                    percentage: total > 0 ? Math.round((completed / total) * 100) : 0
+                };
+            }
+
+            getDaysRemaining() {
+                const semester = this.getCurrentSemester();
+                if (!semester) return 0;
+
+                const endDate = new Date(semester.endDate);
+                const today = new Date();
+                const diffTime = endDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                return Math.max(0, diffDays);
+            }
+
+            getTotalWeeks() {
+                const semester = this.getCurrentSemester();
+                if (!semester) return 0;
+
+                const startDate = new Date(semester.startDate);
+                const endDate = new Date(semester.endDate);
+                const diffTime = endDate - startDate;
+                const diffWeeks = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 7));
+                return diffWeeks;
+            }
+
+            exportData() {
+                const data = {
+                    semesters: this.semesters,
+                    currentSemesterId: this.currentSemesterId,
+                    settings: this.settings,
+                    exportDate: new Date().toISOString()
+                };
+                return JSON.stringify(data, null, 2);
+            }
+
+            importData(jsonString) {
+                try {
+                    const data = JSON.parse(jsonString);
+                    this.semesters = data.semesters || {};
+                    this.currentSemesterId = data.currentSemesterId || null;
+                    this.settings = data.settings || this.settings;
+                    this.saveToStorage();
+                    return true;
+                } catch (error) {
+                    console.error('Import error:', error);
+                    return false;
+                }
+            }
+
+            updateStreak() {
+                const semester = this.getCurrentSemester();
+                if (!semester) return;
+
+                const today = new Date().toDateString();
+                const lastStudy = semester.lastStudyDate ? new Date(semester.lastStudyDate).toDateString() : null;
+
+                if (lastStudy !== today) {
+                    const yesterday = new Date();
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    const yesterdayStr = yesterday.toDateString();
+
+                    if (lastStudy === yesterdayStr) {
+                        semester.streak += 1;
+                    } else if (lastStudy !== today) {
+                        semester.streak = 1;
+                    }
+
+                    semester.lastStudyDate = new Date().toISOString();
+                    this.saveToStorage();
+                }
+            }
+        }
+
+        // ===== 2. PDF EXTRACTION & GEMINI API =====
+
+        async function extractTextFromPDF(file) {
+            if (typeof pdfjsLib === 'undefined') {
+                throw new Error('PDF.js library not loaded. Please ensure you are running this page via a local server (http://localhost), not opening the file directly.');
+            }
+
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            let fullText = '';
+
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const textContent = await page.getTextContent();
+                const pageText = textContent.items.map(item => item.str).join(' ');
+                fullText += pageText + '\n\n';
+            }
+
+            return fullText.trim();
+        }
+
+        async function extractChaptersWithGemini(text, subjectName) {
+            const apiKey = manager.settings.geminiApiKey;
+            if (!apiKey) {
+                throw new Error('No Gemini API key configured. Please add your API key above.');
+            }
+
+            // Truncate text if too long (Gemini has token limits)
+            const maxChars = 30000;
+            const truncatedText = text.length > maxChars ? text.substring(0, maxChars) + '\n...[truncated]' : text;
+
+            const prompt = `You are analyzing a university/college syllabus or course PDF for the subject "${subjectName}".
+
+Extract ALL chapters, units, modules, or major topics from this document. Return ONLY valid JSON in this exact format, with no markdown formatting or code blocks:
+
+[
+  {
+    "number": "1",
+    "name": "Chapter or Topic Name",
+    "estimatedHours": 5,
+    "priority": "medium",
+    "topics": ["subtopic1", "subtopic2"]
+  }
+]
+
+Rules:
+- "number" should be the chapter/unit number as a string
+- "name" should be a clear, descriptive title
+- "estimatedHours" should be your best estimate (2-10 hours typical)
+- "priority" should be "high", "medium", or "low" based on likely exam importance
+- "topics" should list 2-5 key subtopics
+- If you cannot find clear chapters, break the content into logical study modules
+- Return at least 3 chapters/modules
+- Return ONLY the JSON array, no other text
+
+Here is the document text:
+
+${truncatedText}`;
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${apiKey}`;
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        temperature: 0.2,
+                        maxOutputTokens: 4096
+                    }
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                const errorMsg = errorData?.error?.message || response.statusText;
+                throw new Error(`Gemini API error (${response.status}): ${errorMsg}`);
+            }
+
+            const data = await response.json();
+            const responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            if (!responseText) {
+                throw new Error('Empty response from Gemini API');
+            }
+
+            // Extract JSON from response (handle markdown code blocks)
+            let jsonStr = responseText.trim();
+            const jsonMatch = jsonStr.match(/\[[\s\S]*\]/);
+            if (jsonMatch) {
+                jsonStr = jsonMatch[0];
+            }
+
+            const chapters = JSON.parse(jsonStr);
+
+            if (!Array.isArray(chapters) || chapters.length === 0) {
+                throw new Error('No chapters found in the document');
+            }
+
+            return chapters.map(ch => ({
+                number: String(ch.number || ''),
+                name: String(ch.name || 'Untitled'),
+                estimatedHours: parseFloat(ch.estimatedHours) || 4,
+                priority: ['high', 'medium', 'low'].includes(ch.priority) ? ch.priority : 'medium',
+                topics: Array.isArray(ch.topics) ? ch.topics : []
+            }));
+        }
+
+        // ===== 3. GLOBAL STATE =====
+        const manager = new SemesterManager();
+        let currentView = 'dashboard';
+        let onboardingStep = 1;
+        let tempOnboardingData = {};
+        let pdfExtractionState = {
+            file: null,
+            extractedText: null,
+            extractedChapters: null,
+            status: 'idle', // idle, extracting-text, extracting-chapters, success, error
+            error: null
+        };
+
+        // ===== 3. ONBOARDING FLOW COMPONENTS =====
+
+        function renderOnboarding() {
+            return `
+                <div class="onboarding-container fade-in">
+                    <div class="onboarding-header">
+                        <h1>🎓 Semester Study Manager</h1>
+                        <p>Let's organize your semester before it overwhelms you</p>
+                    </div>
+                    
+                    <div class="onboarding-progress">
+                        <div class="progress-step ${onboardingStep >= 1 ? 'active' : ''} ${onboardingStep > 1 ? 'completed' : ''}">
+                            <div class="progress-step-circle">1</div>
+                            <div class="progress-step-label">Semester Info</div>
+                        </div>
+                        <div class="progress-step ${onboardingStep >= 2 ? 'active' : ''} ${onboardingStep > 2 ? 'completed' : ''}">
+                            <div class="progress-step-circle">2</div>
+                            <div class="progress-step-label">Subjects</div>
+                        </div>
+                        <div class="progress-step ${onboardingStep >= 3 ? 'active' : ''} ${onboardingStep > 3 ? 'completed' : ''}">
+                            <div class="progress-step-circle">3</div>
+                            <div class="progress-step-label">Modules</div>
+                        </div>
+                        <div class="progress-step ${onboardingStep >= 4 ? 'active' : ''}">
+                            <div class="progress-step-circle">4</div>
+                            <div class="progress-step-label">Schedule</div>
+                        </div>
+                    </div>
+
+                    <div class="onboarding-content">
+                        ${renderOnboardingStep()}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderOnboardingStep() {
+            switch (onboardingStep) {
+                case 1:
+                    return renderStep1();
+                case 2:
+                    return renderStep2();
+                case 3:
+                    return renderStep3();
+                case 4:
+                    return renderStep4();
+                default:
+                    return '';
+            }
+        }
+
+        function renderStep1() {
+            return `
+                <h3>Step 1: Semester Information</h3>
+                <p>First, let's set up the basics for this semester</p>
+                
+                <div class="form-group">
+                    <label for="semester-name">Semester Name *</label>
+                    <input type="text" id="semester-name" placeholder="e.g., Fall 2025 — Semester 3" 
+                           value="${tempOnboardingData.semesterName || ''}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="start-date">Start Date *</label>
+                    <input type="date" id="start-date" value="${tempOnboardingData.startDate || ''}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="end-date">End Date *</label>
+                    <input type="date" id="end-date" value="${tempOnboardingData.endDate || ''}" required>
+                </div>
+
+                ${tempOnboardingData.startDate && tempOnboardingData.endDate ? `
+                    <div class="alert alert-success">
+                        <span>✓</span>
+                        <span>Total duration: ${calculateWeeks(tempOnboardingData.startDate, tempOnboardingData.endDate)} weeks</span>
+                    </div>
+                ` : ''}
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextOnboardingStep()">Next Step →</button>
+                </div>
+            `;
+        }
+
+        function renderStep2() {
+            const subjects = tempOnboardingData.subjects || [];
+            const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
+
+            return `
+                <h3>Step 2: Add Your Subjects</h3>
+                <p>List all the subjects you're taking this semester</p>
+
+                <div class="form-group">
+                    <label for="subject-name">Subject Name *</label>
+                    <input type="text" id="subject-name" placeholder="e.g., Data Structures">
+                </div>
+
+                <div class="form-group">
+                    <label for="subject-code">Subject Code (Optional)</label>
+                    <input type="text" id="subject-code" placeholder="e.g., CS201">
+                </div>
+
+                <div class="form-group">
+                    <label for="subject-credits">Credit Hours (Optional)</label>
+                    <input type="number" id="subject-credits" placeholder="e.g., 3" min="1" max="10">
+                </div>
+
+                <div class="form-group">
+                    <label>Subject Color</label>
+                    <div class="color-picker" id="color-picker">
+                        ${colors.map((color, idx) => `
+                            <div class="color-option ${idx === 0 ? 'selected' : ''}" 
+                                 style="background: ${color}" 
+                                 data-color="${color}"
+                                 onclick="selectColor('${color}')"></div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary" onclick="addSubjectToTemp()">+ Add Subject</button>
+
+                ${subjects.length > 0 ? `
+                    <div class="subject-list">
+                        <h4>Added Subjects (${subjects.length})</h4>
+                        ${subjects.map((subject, idx) => `
+                            <div class="subject-item" style="border-left-color: ${subject.color}">
+                                <div class="subject-item-info">
+                                    <strong>${subject.name}</strong>
+                                    ${subject.code ? `<span class="subject-code">${subject.code}</span>` : ''}
+                                    ${subject.credits ? `<span class="subject-code"> • ${subject.credits} credits</span>` : ''}
+                                </div>
+                                <button class="btn btn-icon btn-secondary" onclick="removeSubjectFromTemp(${idx})">×</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : '<p style="color: var(--text-tertiary); text-align: center; margin-top: 2rem;">No subjects added yet</p>'}
+
+                <div class="button-group">
+                    <button class="btn btn-outline" onclick="prevOnboardingStep()">← Back</button>
+                    <button class="btn btn-primary" onclick="nextOnboardingStep()" 
+                            ${subjects.length === 0 ? 'disabled' : ''}>Next Step →</button>
+                </div>
+            `;
+        }
+
+        function renderStep3() {
+            const subjects = tempOnboardingData.subjects || [];
+            const currentSubjectIdx = tempOnboardingData.currentSubjectIdx || 0;
+            const currentSubject = subjects[currentSubjectIdx];
+
+            if (!currentSubject) {
+                return '<p>No subjects available</p>';
+            }
+
+            const modules = currentSubject.modules || [];
+            const hasApiKey = !!manager.settings.geminiApiKey;
+            const moduleMethod = tempOnboardingData.moduleMethod || 'pdf';
+
+            return `
+                <h3>Step 3: Add Modules for ${currentSubject.name}</h3>
+                <p>Add chapters/modules for this subject (${currentSubjectIdx + 1} of ${subjects.length})</p>
+
+                <!-- API Key Section -->
+                <div class="api-key-section">
+                    <div class="api-key-header">
+                        <h4>🔑 Gemini API Key</h4>
+                        <span class="api-key-status ${hasApiKey ? 'configured' : 'missing'}">
+                            ${hasApiKey ? '✓ Configured' : '✗ Required for PDF'}
+                        </span>
+                    </div>
+                    <div class="api-key-input-row">
+                        <input type="password" id="api-key-input"
+                               placeholder="Paste your Gemini API key here"
+                               value="${manager.settings.geminiApiKey || ''}">
+                        <button class="btn btn-secondary btn-small" onclick="saveApiKey()">Save</button>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-tertiary); margin: 0.5rem 0 0 0;">
+                        Get a free key from Google AI Studio. Your key is stored locally only.
+                    </p>
+                </div>
+
+                <!-- Method Tabs -->
+                <div class="method-tabs">
+                    <button class="method-tab ${moduleMethod === 'pdf' ? 'active' : ''}"
+                            onclick="switchModuleMethod('pdf')">📄 Upload PDF</button>
+                    <button class="method-tab ${moduleMethod === 'manual' ? 'active' : ''}"
+                            onclick="switchModuleMethod('manual')">✏️ Add Manually</button>
+                </div>
+
+                ${moduleMethod === 'pdf' ? renderPdfUploadSection(currentSubject) : renderManualEntrySection(modules)}
+
+                <!-- Modules List (shared by both methods) -->
+                ${modules.length > 0 ? `
+                    <div class="module-list" style="margin-top: 1.5rem;">
+                        <h4>Modules for ${currentSubject.name} (${modules.length})</h4>
+                        ${modules.map((module, idx) => `
+                            <div class="extracted-chapter-item">
+                                <div class="chapter-number">${idx + 1}</div>
+                                <div class="chapter-info">
+                                    <div class="chapter-name">${module.name}</div>
+                                    <div class="chapter-meta">
+                                        ${module.estimatedHours}h • ${module.priority} priority
+                                        ${module.topics && module.topics.length > 0 ? ' • ' + module.topics.join(', ') : ''}
+                                    </div>
+                                </div>
+                                <button class="chapter-remove" onclick="removeModuleFromTemp(${idx})">×</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+
+                <div class="button-group" style="margin-top: 1.5rem;">
+                    <button class="btn btn-outline" onclick="prevOnboardingStep()">← Back</button>
+                    ${currentSubjectIdx < subjects.length - 1 ? `
+                        <button class="btn btn-primary" onclick="nextSubject()"
+                                ${modules.length === 0 ? 'disabled' : ''}>Next Subject →</button>
+                    ` : `
+                        <button class="btn btn-primary" onclick="nextOnboardingStep()"
+                                ${modules.length === 0 ? 'disabled' : ''}>Next Step →</button>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderPdfUploadSection(currentSubject) {
+            const state = pdfExtractionState;
+
+            let statusHtml = '';
+            if (state.status === 'extracting-text') {
+                statusHtml = `
+                    <div class="extraction-status loading">
+                        <div class="extraction-spinner"></div>
+                        <span>Extracting text from PDF...</span>
+                    </div>`;
+            } else if (state.status === 'extracting-chapters') {
+                statusHtml = `
+                    <div class="extraction-status loading">
+                        <div class="extraction-spinner"></div>
+                        <span>AI is analyzing chapters... this may take a few seconds</span>
+                    </div>`;
+            } else if (state.status === 'success') {
+                statusHtml = `
+                    <div class="extraction-status success">
+                        <span>✓</span>
+                        <span>Chapters extracted successfully! Review them below.</span>
+                    </div>`;
+            } else if (state.status === 'error') {
+                statusHtml = `
+                    <div class="extraction-status error">
+                        <span>⚠</span>
+                        <div>
+                            <strong>Could not extract chapters automatically</strong>
+                            <div style="font-size: 0.85rem; margin-top: 0.25rem;">${state.error}</div>
+                            <div style="font-size: 0.8rem; margin-top: 0.5rem; opacity: 0.8;">Switch to "Add Manually" tab or try again.</div>
+                        </div>
+                    </div>`;
+            }
+
+            return `
+                ${!state.file ? `
+                    <div class="pdf-upload-zone" id="pdf-drop-zone"
+                         onclick="document.getElementById('pdf-file-input').click()">
+                        <div class="upload-icon">📄</div>
+                        <div class="upload-text">Drop your syllabus PDF here or click to browse</div>
+                        <div class="upload-hint">Supports .pdf files up to 20MB</div>
+                        <input type="file" id="pdf-file-input" accept=".pdf"
+                               style="display: none;" onchange="handlePdfSelect(event)">
+                    </div>
+                ` : `
+                    <div class="pdf-file-info">
+                        <span class="file-icon">📄</span>
+                        <div class="file-details">
+                            <div class="file-name">${state.file.name}</div>
+                            <div class="file-size">${(state.file.size / 1024).toFixed(0)} KB</div>
+                        </div>
+                        <button class="file-remove" onclick="clearPdfUpload()">×</button>
+                    </div>
+                `}
+
+                ${statusHtml}
+
+                ${state.file && state.status === 'idle' ? `
+                    <button class="btn btn-primary" onclick="startPdfExtraction()"
+                            ${!manager.settings.geminiApiKey ? 'disabled title=\"Please add your Gemini API key first\"' : ''}>
+                        🔍 Extract Chapters with AI
+                    </button>
+                    ${!manager.settings.geminiApiKey ? '<p style="font-size: 0.8rem; color: var(--danger); margin-top: 0.5rem;">⚠ Add your Gemini API key above to enable extraction</p>' : ''}
+                ` : ''}
+
+                ${state.status === 'error' && state.file ? `
+                    <button class="btn btn-secondary" onclick="startPdfExtraction()" style="margin-top: 0.5rem;"
+                            ${!manager.settings.geminiApiKey ? 'disabled' : ''}>
+                        🔄 Retry Extraction
+                    </button>
+                ` : ''}
+            `;
+        }
+
+        function renderManualEntrySection(modules) {
+            return `
+                <div class="form-group">
+                    <label for="module-name">Module/Chapter Name *</label>
+                    <input type="text" id="module-name" placeholder="e.g., Chapter 3: Binary Trees">
+                </div>
+
+                <div class="form-group">
+                    <label for="module-hours">Estimated Study Hours *</label>
+                    <input type="number" id="module-hours" placeholder="e.g., 5" min="0.5" step="0.5">
+                </div>
+
+                <div class="form-group">
+                    <label for="module-priority">Priority Level *</label>
+                    <select id="module-priority">
+                        <option value="high">High Priority</option>
+                        <option value="medium" selected>Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-secondary" onclick="addModuleToTemp()">+ Add Module</button>
+            `;
+        }
+
+        function renderStep4() {
+            const subjects = tempOnboardingData.subjects || [];
+            
+            return `
+                <h3>Step 4: Schedule Your Study Sessions</h3>
+                <p>Assign dates for first study and revisions (you can adjust these later)</p>
+
+                <div style="max-height: 400px; overflow-y: auto;">
+                    ${subjects.map((subject, sidx) => `
+                        <div style="margin-bottom: 2rem; padding: 1rem; background: var(--bg-tertiary); border-radius: 8px; border-left: 4px solid ${subject.color}">
+                            <h4>${subject.name}</h4>
+                            ${(subject.modules || []).map((module, midx) => `
+                                <div style="margin: 1rem 0; padding: 1rem; background: var(--bg-secondary); border-radius: 6px;">
+                                    <strong>${module.name}</strong>
+                                    <div style="display: grid; gap: 0.5rem; margin-top: 0.75rem;">
+                                        <div>
+                                            <label style="font-size: 0.875rem;">First Study Date</label>
+                                            <input type="date" 
+                                                   id="first-study-${sidx}-${midx}"
+                                                   value="${module.firstStudyDate || ''}"
+                                                   onchange="updateModuleDate(${sidx}, ${midx}, 'firstStudyDate', this.value)"
+                                                   style="width: 100%; margin-top: 0.25rem;">
+                                        </div>
+                                        <div>
+                                            <label style="font-size: 0.875rem;">Revision 1</label>
+                                            <input type="date" 
+                                                   id="revision1-${sidx}-${midx}"
+                                                   value="${module.revision1Date || ''}"
+                                                   onchange="updateModuleDate(${sidx}, ${midx}, 'revision1Date', this.value)"
+                                                   style="width: 100%; margin-top: 0.25rem;">
+                                        </div>
+                                        <div>
+                                            <label style="font-size: 0.875rem;">Revision 2 (Optional)</label>
+                                            <input type="date" 
+                                                   id="revision2-${sidx}-${midx}"
+                                                   value="${module.revision2Date || ''}"
+                                                   onchange="updateModuleDate(${sidx}, ${midx}, 'revision2Date', this.value)"
+                                                   style="width: 100%; margin-top: 0.25rem;">
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="button-group" style="margin-top: 1.5rem;">
+                    <button class="btn btn-outline" onclick="prevOnboardingStep()">← Back</button>
+                    <button class="btn btn-success" onclick="completeOnboarding()">🚀 Start Managing My Semester</button>
+                </div>
+            `;
+        }
+
+        // ===== 4. DASHBOARD COMPONENTS =====
+
+        function renderDashboard() {
+            const semester = manager.getCurrentSemester();
+            if (!semester) return renderOnboarding();
+
+            const progress = manager.getProgress();
+            const daysRemaining = manager.getDaysRemaining();
+            const subjects = Object.values(semester.subjects);
+
+            return `
+                ${renderHeader()}
+                ${renderSemesterOverview(semester, progress, daysRemaining)}
+                ${renderSubjectCards(subjects)}
+            `;
+        }
+
+        function renderHeader() {
+            const semesters = Object.values(manager.semesters);
+            const currentSemester = manager.getCurrentSemester();
+
+            return `
+                <div class="header">
+                    <div class="header-left">
+                        <h1>📚 Study Manager</h1>
+                        ${semesters.length > 0 ? `
+                            <select class="semester-selector" onchange="switchSemester(this.value)">
+                                ${semesters.map(sem => `
+                                    <option value="${sem.id}" ${sem.id === manager.currentSemesterId ? 'selected' : ''}>
+                                        ${sem.name}
+                                    </option>
+                                `).join('')}
+                            </select>
+                        ` : ''}
+                    </div>
+                    <div class="header-right">
+                        <button class="theme-toggle" onclick="toggleTheme()">
+                            ${manager.settings.theme === 'dark' ? '☀️' : '🌙'}
+                        </button>
+                        <button class="btn btn-secondary btn-small" onclick="showExportImport()">Import/Export</button>
+                        <button class="btn btn-primary btn-small" onclick="startNewSemester()">+ New Semester</button>
+                    </div>
+                </div>
+
+                <div class="nav-tabs">
+                    <button class="nav-tab ${currentView === 'dashboard' ? 'active' : ''}" onclick="switchView('dashboard')">Dashboard</button>
+                    <button class="nav-tab ${currentView === 'planner' ? 'active' : ''}" onclick="switchView('planner')">Revision Planner</button>
+                </div>
+            `;
+        }
+
+        function renderSemesterOverview(semester, progress, daysRemaining) {
+            const totalHoursRemaining = Object.values(semester.subjects).reduce((sum, subject) => {
+                return sum + Object.values(subject.modules).reduce((modSum, module) => {
+                    return modSum + (module.status !== 'completed' ? parseFloat(module.estimatedHours) || 0 : 0);
+                }, 0);
+            }, 0);
+
+            const progressColor = progress.percentage >= 70 ? '#10b981' : progress.percentage >= 30 ? '#f59e0b' : '#ef4444';
+
+            return `
+                <div class="semester-overview">
+                    <h2>${semester.name}</h2>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: ${progress.percentage}%; background: ${progressColor}"></div>
+                        </div>
+                        <div class="progress-label">
+                            ${progress.completed} of ${progress.total} modules completed across ${Object.keys(semester.subjects).length} subjects
+                        </div>
+                    </div>
+
+                    <div class="overview-stats">
+                        <div class="stat-box">
+                            <div class="stat-value">${daysRemaining}</div>
+                            <div class="stat-label">Days Remaining</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">${progress.percentage}%</div>
+                            <div class="stat-label">Overall Progress</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">${totalHoursRemaining.toFixed(1)}h</div>
+                            <div class="stat-label">Hours Remaining</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">${progress.total - progress.completed}</div>
+                            <div class="stat-label">Modules Left</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSubjectCards(subjects) {
+            if (subjects.length === 0) {
+                return `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📖</div>
+                        <h3>No subjects yet</h3>
+                        <p>Start by adding your first subject</p>
+                        <button class="btn btn-primary" onclick="startNewSemester()">Add Subject</button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="subject-cards">
+                    ${subjects.map(subject => renderSubjectCard(subject)).join('')}
+                </div>
+            `;
+        }
+
+        function renderSubjectCard(subject) {
+            const modules = Object.values(subject.modules);
+            const completed = modules.filter(m => m.status === 'completed').length;
+            const percentage = modules.length > 0 ? Math.round((completed / modules.length) * 100) : 0;
+
+            // Find next scheduled session
+            const now = new Date();
+            let nextSession = null;
+            let nextDate = null;
+
+            modules.forEach(module => {
+                [module.firstStudyDate, module.revision1Date, module.revision2Date].forEach(date => {
+                    if (date) {
+                        const d = new Date(date);
+                        if (d >= now && (!nextDate || d < nextDate)) {
+                            nextDate = d;
+                            nextSession = module.name;
+                        }
+                    }
+                });
+            });
+
+            // Determine status
+            let status = 'on-track';
+            let statusText = '🟡 On Track';
+            if (percentage === 0) {
+                status = 'behind';
+                statusText = '🔴 Not Started';
+            } else if (percentage === 100) {
+                status = 'ahead';
+                statusText = '🟢 Completed';
+            } else if (percentage >= 70) {
+                status = 'ahead';
+                statusText = '🟢 Ahead';
+            }
+
+            return `
+                <div class="subject-card" style="border-left-color: ${subject.color}">
+                    <div class="subject-card-header">
+                        <div>
+                            <div class="subject-title">${subject.name}</div>
+                            ${subject.code ? `<div class="subject-code">${subject.code}</div>` : ''}
+                        </div>
+                        <div class="status-badge ${status}">${statusText}</div>
+                    </div>
+
+                    <div class="subject-progress">
+                        <div class="progress-text">
+                            <span>${completed}/${modules.length} modules</span>
+                            <span>${percentage}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: ${percentage}%; background: ${subject.color}"></div>
+                        </div>
+                    </div>
+
+                    ${nextSession ? `
+                        <div class="next-session">
+                            <strong>Next:</strong> ${nextSession}<br>
+                            <small>${formatDate(nextDate)}</small>
+                        </div>
+                    ` : ''}
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary btn-small" onclick="viewSubjectModules('${subject.id}')">View Modules</button>
+                        ${completed < modules.length ? `
+                            <button class="btn btn-primary btn-small" onclick="markNextModuleDone('${subject.id}')">✓ Mark Next Done</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===== 5. REVISION PLANNER COMPONENTS =====
+
+        function renderRevisionPlanner() {
+            const semester = manager.getCurrentSemester();
+            if (!semester) return '';
+
+            return `
+                ${renderHeader()}
+                ${renderStreakTracker(semester)}
+                ${renderWeeklySchedule(semester)}
+                ${renderUpcomingRevisions(semester)}
+            `;
+        }
+
+        function renderStreakTracker(semester) {
+            return `
+                <div class="streak-tracker">
+                    <div class="streak-number">🔥 ${semester.streak}</div>
+                    <div>Day Study Streak</div>
+                    ${semester.streak > 0 ? '<p style="margin-top: 0.5rem; opacity: 0.9;">Keep going! Consistency is key.</p>' : '<p style="margin-top: 0.5rem; opacity: 0.9;">Mark a module as studied to start your streak!</p>'}
+                </div>
+            `;
+        }
+
+        function renderWeeklySchedule(semester) {
+            const today = new Date();
+            const startOfWeek = new Date(today);
+            startOfWeek.setDate(today.getDate() - today.getDay()); // Sunday
+
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(startOfWeek);
+                date.setDate(startOfWeek.getDate() + i);
+                days.push(date);
+            }
+
+            return `
+                <h3>This Week's Schedule</h3>
+                <div class="weekly-grid">
+                    ${days.map(date => renderDayColumn(semester, date)).join('')}
+                </div>
+            `;
+        }
+
+        function renderDayColumn(semester, date) {
+            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const dateStr = date.toISOString().split('T')[0];
+            
+            const scheduledModules = [];
+            Object.values(semester.subjects).forEach(subject => {
+                Object.values(subject.modules).forEach(module => {
+                    if (module.firstStudyDate === dateStr || module.revision1Date === dateStr || module.revision2Date === dateStr) {
+                        let type = 'First Study';
+                        if (module.revision1Date === dateStr) type = 'Revision 1';
+                        if (module.revision2Date === dateStr) type = 'Revision 2';
+                        
+                        scheduledModules.push({
+                            module,
+                            subject,
+                            type
+                        });
+                    }
+                });
+            });
+
+            const isOverloaded = scheduledModules.length > manager.settings.maxModulesPerDay;
+            const isToday = dateStr === new Date().toISOString().split('T')[0];
+
+            return `
+                <div class="day-column ${isToday ? 'today' : ''}">
+                    <div class="day-header">
+                        <div>${dayNames[date.getDay()]}</div>
+                        <div class="day-date">${date.getDate()}/${date.getMonth() + 1}</div>
+                    </div>
+                    <div class="day-modules">
+                        ${scheduledModules.map(item => `
+                            <div class="day-module-item" 
+                                 style="border-left-color: ${item.subject.color}"
+                                 onclick="openModuleDetail('${item.subject.id}', '${item.module.id}')">
+                                <div style="font-weight: 600; font-size: 0.75rem; color: var(--text-tertiary); margin-bottom: 0.25rem;">
+                                    ${item.subject.name}
+                                </div>
+                                <div>${item.module.name}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem;">
+                                    ${item.type}
+                                </div>
+                            </div>
+                        `).join('')}
+                        ${scheduledModules.length === 0 ? '<div style="color: var(--text-tertiary); font-size: 0.875rem; text-align: center; margin-top: 1rem;">No sessions</div>' : ''}
+                    </div>
+                    ${isOverloaded ? `
+                        <div class="overload-warning">
+                            ⚠️ ${scheduledModules.length} modules scheduled (max recommended: ${manager.settings.maxModulesPerDay})
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderUpcomingRevisions(semester) {
+            const now = new Date();
+            const next7Days = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+            const next30Days = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+            const allRevisions = [];
+            Object.values(semester.subjects).forEach(subject => {
+                Object.values(subject.modules).forEach(module => {
+                    [
+                        { date: module.firstStudyDate, type: 'First Study' },
+                        { date: module.revision1Date, type: 'Revision 1' },
+                        { date: module.revision2Date, type: 'Revision 2' }
+                    ].forEach(item => {
+                        if (item.date) {
+                            const date = new Date(item.date);
+                            allRevisions.push({
+                                subject,
+                                module,
+                                date,
+                                type: item.type,
+                                isOverdue: date < now
+                            });
+                        }
+                    });
+                });
+            });
+
+            allRevisions.sort((a, b) => a.date - b.date);
+
+            const next7 = allRevisions.filter(r => r.date >= now && r.date <= next7Days);
+            const next30 = allRevisions.filter(r => r.date >= now && r.date <= next30Days);
+            const overdue = allRevisions.filter(r => r.isOverdue);
+
+            return `
+                <div class="upcoming-revisions">
+                    <h3>Upcoming Sessions</h3>
+                    
+                    <div class="revision-tabs">
+                        <button class="tab-button active" onclick="switchRevisionTab('7days')">Next 7 Days (${next7.length})</button>
+                        <button class="tab-button" onclick="switchRevisionTab('30days')">Next 30 Days (${next30.length})</button>
+                        ${overdue.length > 0 ? `<button class="tab-button" onclick="switchRevisionTab('overdue')">Overdue (${overdue.length})</button>` : ''}
+                    </div>
+
+                    <div class="revision-list" id="revision-list-7days">
+                        ${renderRevisionList(next7)}
+                    </div>
+
+                    <div class="revision-list hidden" id="revision-list-30days">
+                        ${renderRevisionList(next30)}
+                    </div>
+
+                    ${overdue.length > 0 ? `
+                        <div class="revision-list hidden" id="revision-list-overdue">
+                            ${renderRevisionList(overdue)}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderRevisionList(revisions) {
+            if (revisions.length === 0) {
+                return '<p style="text-align: center; color: var(--text-tertiary); padding: 2rem;">No sessions in this period</p>';
+            }
+
+            return revisions.map(r => `
+                <div class="revision-item ${r.isOverdue ? 'overdue' : ''}" 
+                     onclick="openModuleDetail('${r.subject.id}', '${r.module.id}')">
+                    <div>
+                        <div style="font-weight: 600;">${r.module.name}</div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                            ${r.subject.name} • ${r.type}
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600; color: ${r.isOverdue ? 'var(--danger)' : 'var(--text-primary)'}">
+                            ${formatDate(r.date)}
+                        </div>
+                        ${r.isOverdue ? '<div style="font-size: 0.75rem; color: var(--danger);">Overdue</div>' : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ===== 6. MODULE DETAIL MODAL =====
+
+        function openModuleDetail(subjectId, moduleId) {
+            const semester = manager.getCurrentSemester();
+            const subject = semester.subjects[subjectId];
+            const module = subject.modules[moduleId];
+
+            const modal = `
+                <div class="modal-overlay active" id="module-modal" onclick="closeModalOnBackdrop(event)">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <div>
+                                <h3>${module.name}</h3>
+                                <div style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.25rem;">
+                                    ${subject.name}
+                                </div>
+                            </div>
+                            <button class="modal-close" onclick="closeModal()">×</button>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Status</label>
+                            <div class="status-selector">
+                                <div class="status-option ${module.status === 'not-started' ? 'selected' : ''}"
+                                     onclick="updateModuleStatus('${subjectId}', '${moduleId}', 'not-started')">
+                                    Not Started
+                                </div>
+                                <div class="status-option ${module.status === 'in-progress' ? 'selected' : ''}"
+                                     onclick="updateModuleStatus('${subjectId}', '${moduleId}', 'in-progress')">
+                                    In Progress
+                                </div>
+                                <div class="status-option completed ${module.status === 'completed' ? 'selected' : ''}"
+                                     onclick="updateModuleStatus('${subjectId}', '${moduleId}', 'completed')">
+                                    ✓ Completed
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modal-hours">Estimated Hours</label>
+                            <input type="number" id="modal-hours" value="${module.estimatedHours}" 
+                                   min="0.5" step="0.5" onchange="updateModuleField('${subjectId}', '${moduleId}', 'estimatedHours', this.value)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modal-priority">Priority</label>
+                            <select id="modal-priority" onchange="updateModuleField('${subjectId}', '${moduleId}', 'priority', this.value)">
+                                <option value="high" ${module.priority === 'high' ? 'selected' : ''}>High</option>
+                                <option value="medium" ${module.priority === 'medium' ? 'selected' : ''}>Medium</option>
+                                <option value="low" ${module.priority === 'low' ? 'selected' : ''}>Low</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modal-first-study">First Study Date</label>
+                            <input type="date" id="modal-first-study" value="${module.firstStudyDate || ''}"
+                                   onchange="updateModuleField('${subjectId}', '${moduleId}', 'firstStudyDate', this.value)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modal-revision1">Revision 1 Date</label>
+                            <input type="date" id="modal-revision1" value="${module.revision1Date || ''}"
+                                   onchange="updateModuleField('${subjectId}', '${moduleId}', 'revision1Date', this.value)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modal-revision2">Revision 2 Date (Optional)</label>
+                            <input type="date" id="modal-revision2" value="${module.revision2Date || ''}"
+                                   onchange="updateModuleField('${subjectId}', '${moduleId}', 'revision2Date', this.value)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modal-notes">Personal Notes</label>
+                            <textarea id="modal-notes" onchange="updateModuleField('${subjectId}', '${moduleId}', 'notes', this.value)">${module.notes || ''}</textarea>
+                        </div>
+
+                        <div class="button-group">
+                            <button class="btn btn-outline" onclick="closeModal()">Close</button>
+                            <button class="btn btn-danger" onclick="deleteModule('${subjectId}', '${moduleId}')">Delete Module</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', modal);
+        }
+
+        // ===== 7. UI UTILITIES & HELPERS =====
+
+        function calculateWeeks(startDate, endDate) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            const diffTime = end - start;
+            const diffWeeks = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 7));
+            return diffWeeks;
+        }
+
+        function formatDate(date) {
+            if (typeof date === 'string') date = new Date(date);
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            const dateStr = date.toDateString();
+            const todayStr = today.toDateString();
+            const tomorrowStr = tomorrow.toDateString();
+
+            if (dateStr === todayStr) return 'Today';
+            if (dateStr === tomorrowStr) return 'Tomorrow';
+
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function celebrateMilestone(percentage) {
+            if (percentage === 25 || percentage === 50 || percentage === 75 || percentage === 100) {
+                createConfetti();
+                showToast(`🎉 ${percentage}% Complete! Keep going!`);
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti-particle';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 20);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'alert alert-success';
+            toast.style.position = 'fixed';
+            toast.style.top = '20px';
+            toast.style.right = '20px';
+            toast.style.zIndex = '2001';
+            toast.innerHTML = `<span>${message}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ===== 8. EVENT HANDLERS =====
+
+        // ===== PDF UPLOAD EVENT HANDLERS =====
+
+        function saveApiKey() {
+            const input = document.getElementById('api-key-input');
+            const key = input.value.trim();
+            manager.settings.geminiApiKey = key;
+            manager.saveToStorage();
+            render();
+            if (key) {
+                showToast('✓ API key saved');
+            }
+        }
+
+        function switchModuleMethod(method) {
+            tempOnboardingData.moduleMethod = method;
+            render();
+        }
+
+        function handlePdfSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.type !== 'application/pdf') {
+                showToast('⚠ Please select a PDF file');
+                return;
+            }
+
+            if (file.size > 20 * 1024 * 1024) {
+                showToast('⚠ File too large. Max 20MB.');
+                return;
+            }
+
+            pdfExtractionState.file = file;
+            pdfExtractionState.status = 'idle';
+            pdfExtractionState.error = null;
+            pdfExtractionState.extractedText = null;
+            pdfExtractionState.extractedChapters = null;
+            render();
+
+            // Set up drag-drop after render
+            setupDragDrop();
+        }
+
+        function clearPdfUpload() {
+            pdfExtractionState = {
+                file: null, extractedText: null, extractedChapters: null,
+                status: 'idle', error: null
+            };
+            render();
+        }
+
+        async function startPdfExtraction() {
+            const subjects = tempOnboardingData.subjects || [];
+            const currentSubjectIdx = tempOnboardingData.currentSubjectIdx || 0;
+            const currentSubject = subjects[currentSubjectIdx];
+
+            if (!pdfExtractionState.file) return;
+
+            try {
+                // Step 1: Extract text from PDF
+                pdfExtractionState.status = 'extracting-text';
+                pdfExtractionState.error = null;
+                render();
+
+                const text = await extractTextFromPDF(pdfExtractionState.file);
+                pdfExtractionState.extractedText = text;
+
+                if (!text || text.length < 50) {
+                    throw new Error('Could not extract enough text from this PDF. It may be scanned/image-based. Try adding chapters manually.');
+                }
+
+                // Step 2: Send to Gemini for chapter analysis
+                pdfExtractionState.status = 'extracting-chapters';
+                render();
+
+                const chapters = await extractChaptersWithGemini(text, currentSubject.name);
+                pdfExtractionState.extractedChapters = chapters;
+                pdfExtractionState.status = 'success';
+
+                // Add extracted chapters to current subject's modules
+                if (!currentSubject.modules) currentSubject.modules = [];
+                chapters.forEach(ch => {
+                    currentSubject.modules.push({
+                        name: ch.number ? `Chapter ${ch.number}: ${ch.name}` : ch.name,
+                        estimatedHours: ch.estimatedHours,
+                        priority: ch.priority,
+                        topics: ch.topics,
+                        firstStudyDate: '',
+                        revision1Date: '',
+                        revision2Date: ''
+                    });
+                });
+
+                render();
+
+            } catch (error) {
+                console.error('PDF extraction error:', error);
+                pdfExtractionState.status = 'error';
+                pdfExtractionState.error = error.message || 'Unknown error occurred';
+                render();
+            }
+        }
+
+        function setupDragDrop() {
+            const dropZone = document.getElementById('pdf-drop-zone');
+            if (!dropZone) return;
+
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drag-over');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('drag-over');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drag-over');
+                const file = e.dataTransfer.files[0];
+                if (file) {
+                    handlePdfSelect({ target: { files: [file] } });
+                }
+            });
+        }
+
+        function nextOnboardingStep() {
+            if (onboardingStep === 1) {
+                const name = document.getElementById('semester-name').value.trim();
+                const startDate = document.getElementById('start-date').value;
+                const endDate = document.getElementById('end-date').value;
+
+                if (!name || !startDate || !endDate) {
+                    alert('Please fill in all required fields');
+                    return;
+                }
+
+                if (new Date(endDate) <= new Date(startDate)) {
+                    alert('End date must be after start date');
+                    return;
+                }
+
+                tempOnboardingData.semesterName = name;
+                tempOnboardingData.startDate = startDate;
+                tempOnboardingData.endDate = endDate;
+                onboardingStep = 2;
+            } else if (onboardingStep === 2) {
+                if (!tempOnboardingData.subjects || tempOnboardingData.subjects.length === 0) {
+                    alert('Please add at least one subject');
+                    return;
+                }
+                tempOnboardingData.currentSubjectIdx = 0;
+                onboardingStep = 3;
+            } else if (onboardingStep === 3) {
+                onboardingStep = 4;
+            }
+
+            render();
+        }
+
+        function prevOnboardingStep() {
+            if (onboardingStep > 1) {
+                onboardingStep--;
+                render();
+            }
+        }
+
+        function selectColor(color) {
+            document.querySelectorAll('.color-option').forEach(el => el.classList.remove('selected'));
+            document.querySelector(`[data-color="${color}"]`).classList.add('selected');
+        }
+
+        function addSubjectToTemp() {
+            const name = document.getElementById('subject-name').value.trim();
+            const code = document.getElementById('subject-code').value.trim();
+            const credits = document.getElementById('subject-credits').value;
+            const selectedColor = document.querySelector('.color-option.selected').dataset.color;
+
+            if (!name) {
+                alert('Please enter a subject name');
+                return;
+            }
+
+            if (!tempOnboardingData.subjects) tempOnboardingData.subjects = [];
+
+            tempOnboardingData.subjects.push({
+                name,
+                code,
+                credits: credits ? parseInt(credits) : null,
+                color: selectedColor,
+                modules: []
+            });
+
+            document.getElementById('subject-name').value = '';
+            document.getElementById('subject-code').value = '';
+            document.getElementById('subject-credits').value = '';
+
+            render();
+        }
+
+        function removeSubjectFromTemp(idx) {
+            tempOnboardingData.subjects.splice(idx, 1);
+            render();
+        }
+
+        function addModuleToTemp() {
+            const name = document.getElementById('module-name').value.trim();
+            const hours = document.getElementById('module-hours').value;
+            const priority = document.getElementById('module-priority').value;
+
+            if (!name || !hours) {
+                alert('Please fill in module name and estimated hours');
+                return;
+            }
+
+            const currentSubject = tempOnboardingData.subjects[tempOnboardingData.currentSubjectIdx];
+            if (!currentSubject.modules) currentSubject.modules = [];
+
+            currentSubject.modules.push({
+                name,
+                estimatedHours: parseFloat(hours),
+                priority,
+                firstStudyDate: '',
+                revision1Date: '',
+                revision2Date: ''
+            });
+
+            document.getElementById('module-name').value = '';
+            document.getElementById('module-hours').value = '';
+
+            render();
+        }
+
+        function removeModuleFromTemp(idx) {
+            const currentSubject = tempOnboardingData.subjects[tempOnboardingData.currentSubjectIdx];
+            currentSubject.modules.splice(idx, 1);
+            render();
+        }
+
+        function nextSubject() {
+            const currentSubject = tempOnboardingData.subjects[tempOnboardingData.currentSubjectIdx];
+            if (!currentSubject.modules || currentSubject.modules.length === 0) {
+                alert('Please add at least one module for this subject');
+                return;
+            }
+
+            tempOnboardingData.currentSubjectIdx++;
+            // Reset PDF state for the new subject
+            pdfExtractionState = {
+                file: null, extractedText: null, extractedChapters: null,
+                status: 'idle', error: null
+            };
+            render();
+        }
+
+        function updateModuleDate(subjectIdx, moduleIdx, field, value) {
+            tempOnboardingData.subjects[subjectIdx].modules[moduleIdx][field] = value;
+        }
+
+        function completeOnboarding() {
+            // Create semester
+            const semesterId = manager.createSemester(
+                tempOnboardingData.semesterName,
+                tempOnboardingData.startDate,
+                tempOnboardingData.endDate
+            );
+
+            // Add subjects and modules
+            tempOnboardingData.subjects.forEach(subjectData => {
+                const subjectId = manager.addSubject(
+                    subjectData.name,
+                    subjectData.code,
+                    subjectData.credits,
+                    subjectData.color
+                );
+
+                subjectData.modules.forEach(moduleData => {
+                    const moduleId = manager.addModule(
+                        subjectId,
+                        moduleData.name,
+                        moduleData.estimatedHours,
+                        moduleData.priority
+                    );
+
+                    manager.updateModule(subjectId, moduleId, {
+                        firstStudyDate: moduleData.firstStudyDate,
+                        revision1Date: moduleData.revision1Date,
+                        revision2Date: moduleData.revision2Date
+                    });
+                });
+            });
+
+            // Reset temp data
+            tempOnboardingData = {};
+            onboardingStep = 1;
+            currentView = 'dashboard';
+
+            createConfetti();
+            render();
+        }
+
+        function switchView(view) {
+            currentView = view;
+            render();
+        }
+
+        function switchSemester(semesterId) {
+            manager.currentSemesterId = semesterId;
+            manager.saveToStorage();
+            render();
+        }
+
+        function toggleTheme() {
+            manager.settings.theme = manager.settings.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', manager.settings.theme);
+            manager.saveToStorage();
+            render();
+        }
+
+        function startNewSemester() {
+            tempOnboardingData = {};
+            onboardingStep = 1;
+            currentView = 'onboarding';
+            render();
+        }
+
+        function viewSubjectModules(subjectId) {
+            const semester = manager.getCurrentSemester();
+            const subject = semester.subjects[subjectId];
+            const modules = Object.values(subject.modules);
+
+            const modal = `
+                <div class="modal-overlay active" id="subject-modal" onclick="closeModalOnBackdrop(event)">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <div>
+                                <h3>${subject.name}</h3>
+                                <p style="color: var(--text-secondary); margin: 0;">${modules.length} modules</p>
+                            </div>
+                            <button class="modal-close" onclick="closeModal()">×</button>
+                        </div>
+
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            ${modules.map(module => `
+                                <div class="module-item" onclick="closeModal(); openModuleDetail('${subjectId}', '${module.id}')" style="cursor: pointer;">
+                                    <div class="module-item-info">
+                                        <strong>${module.name}</strong>
+                                        <div style="font-size: 0.875rem; color: var(--text-tertiary); margin-top: 0.25rem;">
+                                            ${module.estimatedHours}h • ${module.priority} priority • ${module.status}
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 1.5rem;">
+                                        ${module.status === 'completed' ? '✓' : module.status === 'in-progress' ? '⏳' : '○'}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <button class="btn btn-outline" onclick="closeModal()" style="margin-top: 1rem; width: 100%;">Close</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', modal);
+        }
+
+        function markNextModuleDone(subjectId) {
+            const semester = manager.getCurrentSemester();
+            const subject = semester.subjects[subjectId];
+            const modules = Object.values(subject.modules);
+
+            const nextModule = modules.find(m => m.status !== 'completed');
+            if (nextModule) {
+                const oldPercentage = manager.getProgress().percentage;
+                
+                manager.updateModule(subjectId, nextModule.id, {
+                    status: 'completed',
+                    completedDate: new Date().toISOString()
+                });
+
+                manager.updateStreak();
+
+                const newPercentage = manager.getProgress().percentage;
+                celebrateMilestone(newPercentage);
+
+                render();
+            }
+        }
+
+        function updateModuleStatus(subjectId, moduleId, status) {
+            const oldPercentage = manager.getProgress().percentage;
+
+            manager.updateModule(subjectId, moduleId, { 
+                status,
+                completedDate: status === 'completed' ? new Date().toISOString() : null
+            });
+
+            if (status === 'completed') {
+                manager.updateStreak();
+            }
+
+            const newPercentage = manager.getProgress().percentage;
+            if (status === 'completed') {
+                celebrateMilestone(newPercentage);
+            }
+
+            render();
+        }
+
+        function updateModuleField(subjectId, moduleId, field, value) {
+            manager.updateModule(subjectId, moduleId, { [field]: value });
+        }
+
+        function deleteModule(subjectId, moduleId) {
+            if (!confirm('Are you sure you want to delete this module?')) return;
+
+            const semester = manager.getCurrentSemester();
+            delete semester.subjects[subjectId].modules[moduleId];
+            manager.saveToStorage();
+            closeModal();
+            render();
+        }
+
+        function closeModal() {
+            const modals = document.querySelectorAll('.modal-overlay');
+            modals.forEach(modal => modal.remove());
+        }
+
+        function closeModalOnBackdrop(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                closeModal();
+            }
+        }
+
+        function switchRevisionTab(tab) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.querySelectorAll('[id^="revision-list-"]').forEach(list => list.classList.add('hidden'));
+            document.getElementById(`revision-list-${tab}`).classList.remove('hidden');
+        }
+
+        function showExportImport() {
+            const modal = `
+                <div class="modal-overlay active" onclick="closeModalOnBackdrop(event)">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <h3>Import / Export Data</h3>
+                            <button class="modal-close" onclick="closeModal()">×</button>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Export Your Data</label>
+                            <p style="font-size: 0.875rem; color: var(--text-secondary);">
+                                Download all your semester data as a JSON file for backup
+                            </p>
+                            <button class="btn btn-primary" onclick="exportData()">📥 Download Backup</button>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 2rem;">
+                            <label>Import Data</label>
+                            <p style="font-size: 0.875rem; color: var(--text-secondary);">
+                                Upload a previously exported JSON file
+                            </p>
+                            <input type="file" id="import-file" accept=".json">
+                            <button class="btn btn-secondary" onclick="importData()" style="margin-top: 0.5rem;">📤 Import from File</button>
+                        </div>
+
+                        <button class="btn btn-outline" onclick="closeModal()" style="margin-top: 1.5rem; width: 100%;">Close</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', modal);
+        }
+
+        function exportData() {
+            const data = manager.exportData();
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `semester-study-manager-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('✓ Data exported successfully');
+        }
+
+        function importData() {
+            const fileInput = document.getElementById('import-file');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert('Please select a file to import');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const success = manager.importData(e.target.result);
+                if (success) {
+                    closeModal();
+                    render();
+                    showToast('✓ Data imported successfully');
+                } else {
+                    alert('Failed to import data. Please check the file format.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ===== 9. MAIN RENDER FUNCTION =====
+
+        function render() {
+            const app = document.getElementById('app');
+
+            if (currentView === 'onboarding' || !manager.getCurrentSemester()) {
+                app.innerHTML = renderOnboarding();
+            } else if (currentView === 'dashboard') {
+                app.innerHTML = renderDashboard();
+            } else if (currentView === 'planner') {
+                app.innerHTML = renderRevisionPlanner();
+            }
+
+            // Set up drag-drop zones after render
+            requestAnimationFrame(() => setupDragDrop());
+        }
+
+        // ===== 10. APP INITIALIZATION =====
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Apply theme
+            document.documentElement.setAttribute('data-theme', manager.settings.theme);
+
+            // Initial render
+            render();
+
+            // Check if we need to show onboarding
+            if (Object.keys(manager.semesters).length === 0) {
+                currentView = 'onboarding';
+                render();
+            }
+        });
+    </script>
+</body>
+</html>

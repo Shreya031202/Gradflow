@@ -1,0 +1,12 @@
+{
+  "name": "gradflow-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vercel serverless functions for GradFlow",
+  "scripts": {
+    "start": "node api/parse-pdf.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
